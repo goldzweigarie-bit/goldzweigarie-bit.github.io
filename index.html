@@ -24,6 +24,7 @@
         <button type="button" class="lang-btn is-active" data-lang="es" aria-pressed="true">ES</button>
         <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
       </span>
+      <span class="nav-progress" aria-hidden="true"></span>
     </nav>
   </header>
 
@@ -31,9 +32,11 @@
 
     <!-- Hero -->
     <section class="hero">
+      <canvas class="scribble" aria-hidden="true"></canvas>
       <div class="hero-main">
         <h1 class="hero-name">Arié<br>Goldzweig</h1>
         <p class="hero-intro" data-i18n="intro">Diseño arquitecturas de IA generativa, pipelines de datos y prototipos funcionales que conectan requisitos de negocio con soluciones técnicas reproducibles.</p>
+        <p class="draw-hint mono" aria-hidden="true"><span class="dot"></span><span data-i18n="draw_hint">Mueve el cursor: dibuja como Twombly</span></p>
         <div class="chip">
           <img src="./catullus-header.jpg" alt="">
           <span class="mono"><span data-i18n="chip_1">Ingeniero preventa</span><br><span data-i18n="chip_2">Científico de datos</span></span>
@@ -58,7 +61,7 @@
     </div>
 
     <section class="features">
-      <article class="feature">
+      <article class="feature reveal">
         <div class="feature-panel">
           <h2 class="feature-title" data-i18n="p1_title">Stuff+ ajustado por altitud</h2>
           <div class="feature-body">
@@ -71,11 +74,11 @@
           </div>
         </div>
         <figure class="feature-still">
-          <img src="./img/twombly-blossoms.jpg" alt="Cy Twombly, Blooming" data-i18n-alt="alt_blossoms" loading="lazy">
+          <img src="./img/twombly-peonies-hd.jpg" alt="Cy Twombly, peonías en amarillo y naranja con escurrimientos" data-i18n-alt="alt_peonies" loading="lazy" data-zoom>
         </figure>
       </article>
 
-      <article class="feature feature-flip">
+      <article class="feature feature-flip reveal">
         <div class="feature-panel">
           <h2 class="feature-title" data-i18n="p2_title">NERV: agent harness desde cero</h2>
           <div class="feature-body">
@@ -88,11 +91,11 @@
           </div>
         </div>
         <figure class="feature-still">
-          <img src="./img/twombly-contemplation.jpg" alt="Cy Twombly, obra sobre papel en rojo y rosa" data-i18n-alt="alt_contemplation" loading="lazy">
+          <img src="./img/twombly-gray-boxes.jpg" alt="Cy Twombly, pintura gris con trazos geométricos en blanco" data-i18n-alt="alt_gray" loading="lazy" data-zoom>
         </figure>
       </article>
 
-      <article class="feature">
+      <article class="feature reveal">
         <div class="feature-panel">
           <h2 class="feature-title" data-i18n="p3_title">Señales de ballenas en Bitcoin</h2>
           <div class="feature-body">
@@ -105,38 +108,38 @@
           </div>
         </div>
         <figure class="feature-still">
-          <img src="./img/twombly-blackboard.jpg" alt="Cy Twombly, pintura tipo pizarrón" data-i18n-alt="alt_blackboard" loading="lazy">
+          <img src="./img/twombly-mint.jpg" alt="Cy Twombly, fondo verde menta con flores blancas que escurren" data-i18n-alt="alt_mint" loading="lazy" data-zoom>
         </figure>
       </article>
     </section>
 
     <!-- Trayectoria: carrusel -->
-    <section class="all" id="trayectoria">
+    <section class="all reveal" id="trayectoria">
       <h2 class="display center"><span data-i18n="path_title">Trayectoria</span><sup class="mono">06</sup></h2>
-      <div class="carousel" aria-roledescription="carrusel">
+      <div class="carousel" aria-roledescription="carrusel" tabindex="0">
         <ul class="track">
           <li class="slide" data-tags="Preventa|GenAI|Redis · AWS · watsonx">
-            <a href="#experiencia" class="slide-card"><img src="./img/twombly-peonies.jpg" alt=""></a>
+            <a href="#experiencia" class="slide-card"><img src="./img/twombly-ochre.jpg" alt="" draggable="false"></a>
             <p class="slide-name">SYCOD</p>
           </li>
           <li class="slide" data-tags="Matemáticas aplicadas|Ciencia de datos|2029">
-            <a href="#experiencia" class="slide-card"><img src="./img/twombly-crayon.jpg" alt=""></a>
+            <a href="#experiencia" class="slide-card"><img src="./img/twombly-chalkboard.jpg" alt="" draggable="false"></a>
             <p class="slide-name">ITAM</p>
           </li>
           <li class="slide" data-tags="XGBoost|FastAPI|Béisbol">
-            <a href="https://github.com/goldzweigarie-bit/diablos-rojos-WARROOM-stuffplus" target="_blank" rel="noopener noreferrer" class="slide-card"><img src="./img/twombly-blossoms.jpg" alt=""></a>
+            <a href="https://github.com/goldzweigarie-bit/diablos-rojos-WARROOM-stuffplus" target="_blank" rel="noopener noreferrer" class="slide-card"><img src="./img/twombly-peonies-hd.jpg" alt="" draggable="false"></a>
             <p class="slide-name">Stuff+</p>
           </li>
           <li class="slide" data-tags="Agentes|Docker|Python">
-            <a href="https://github.com/goldzweigarie-bit/Harness-Proyecto-Final" target="_blank" rel="noopener noreferrer" class="slide-card"><img src="./img/twombly-contemplation.jpg" alt=""></a>
+            <a href="https://github.com/goldzweigarie-bit/Harness-Proyecto-Final" target="_blank" rel="noopener noreferrer" class="slide-card"><img src="./img/twombly-gray-boxes.jpg" alt="" draggable="false"></a>
             <p class="slide-name">NERV</p>
           </li>
           <li class="slide" data-tags="NoSQL|Pipeline|Bitcoin">
-            <a href="https://github.com/goldzweigarie-bit/bitcoin-whale-signal" target="_blank" rel="noopener noreferrer" class="slide-card"><img src="./img/twombly-blackboard.jpg" alt=""></a>
+            <a href="https://github.com/goldzweigarie-bit/bitcoin-whale-signal" target="_blank" rel="noopener noreferrer" class="slide-card"><img src="./img/twombly-mint.jpg" alt="" draggable="false"></a>
             <p class="slide-name">Whale Signal</p>
           </li>
           <li class="slide" data-tags="Redis|IBM|Fortinet">
-            <a href="#experiencia" class="slide-card"><img src="./catullus-header.jpg" alt=""></a>
+            <a href="#experiencia" class="slide-card"><img src="./img/twombly-paper-sketch.jpg" alt="" draggable="false"></a>
             <p class="slide-name" data-i18n="certs_short">Certificaciones</p>
           </li>
         </ul>
@@ -150,7 +153,7 @@
     </section>
 
     <!-- Experiencia y educación (layout tipo blog) -->
-    <section class="split" id="experiencia">
+    <section class="split reveal" id="experiencia">
       <div class="split-left">
         <h2 class="display"><span data-i18n="exp_title">Experiencia</span><span class="badge" aria-hidden="true">✎</span></h2>
         <div class="side-list">
@@ -184,26 +187,29 @@
       <span class="label">03</span>
     </div>
 
-    <section class="interests">
+    <section class="interests reveal">
       <figure class="interest-still">
-        <img src="./img/twombly-crayon.jpg" alt="Cy Twombly, dibujo en crayón sobre papel" data-i18n-alt="alt_crayon" loading="lazy">
+        <img src="./img/twombly-lines.jpg" alt="Cy Twombly, líneas de grafito sobre papel gris" data-i18n-alt="alt_lines" loading="lazy" data-zoom>
         <figcaption class="interest-overlay">
           <h2 class="display light" data-i18n="int_title">La ciudad como sistema</h2>
           <p data-i18n="int_intro">Me interesa cómo se planean, gestionan y diseñan las ciudades, y cómo los datos pueden informar esas decisiones.</p>
         </figcaption>
       </figure>
       <div class="interest-grid">
-        <article>
+        <article class="interest-card" tabindex="0">
+          <figure class="interest-thumb"><img src="./img/twombly-white-scribble.jpg" alt="" loading="lazy" data-zoom></figure>
           <p class="label">I.</p>
           <h3 class="post-title" data-i18n="int1_t">Planeación urbana</h3>
           <p data-i18n="int1_d">Uso de suelo, movilidad y crecimiento de la ciudad.</p>
         </article>
-        <article>
+        <article class="interest-card" tabindex="0">
+          <figure class="interest-thumb"><img src="./img/twombly-ochre.jpg" alt="" loading="lazy" data-zoom></figure>
           <p class="label">II.</p>
           <h3 class="post-title" data-i18n="int2_t">Gestión urbana</h3>
           <p data-i18n="int2_d">Administración de servicios, infraestructura y políticas públicas locales.</p>
         </article>
-        <article>
+        <article class="interest-card" tabindex="0">
+          <figure class="interest-thumb"><img src="./img/twombly-roses.jpg" alt="" loading="lazy" data-zoom></figure>
           <p class="label">III.</p>
           <h3 class="post-title" data-i18n="int3_t">Diseño urbano</h3>
           <p data-i18n="int3_d">Forma del espacio público, calles y vida de barrio.</p>
@@ -212,7 +218,7 @@
     </section>
 
     <!-- Habilidades e idiomas -->
-    <section class="split" id="habilidades">
+    <section class="split reveal" id="habilidades">
       <div class="split-left">
         <h2 class="display" data-i18n="skills_title">Habilidades</h2>
         <div class="side-list">
@@ -231,6 +237,26 @@
         <div><dt class="mono" data-i18n="sk4_k">Nube e IA</dt><dd data-i18n="sk4_v">AWS, Azure Managed Redis, IBM watsonx, Fortinet.</dd></div>
         <div><dt class="mono" data-i18n="sk5_k">Preventa técnica</dt><dd data-i18n="sk5_v">Demos, POCs y traducción de necesidades de negocio a arquitecturas.</dd></div>
       </dl>
+    </section>
+    <!-- Stills: galería arrastrable -->
+    <section class="stills reveal" id="stills">
+      <div class="rule-label">
+        <span class="label" data-i18n="stills_label">Stills · Cy Twombly</span>
+        <span class="rule-line" aria-hidden="true"></span>
+        <span class="label" data-i18n="stills_hint">Arrastra · clic para ampliar</span>
+      </div>
+      <div class="stills-strip" tabindex="0">
+        <img src="./img/twombly-roses.jpg" alt="" loading="lazy" data-zoom draggable="false" class="w3">
+        <img src="./img/twombly-peonies-hd.jpg" alt="" loading="lazy" data-zoom draggable="false">
+        <img src="./img/twombly-chalkboard.jpg" alt="" loading="lazy" data-zoom draggable="false">
+        <img src="./img/twombly-mint.jpg" alt="" loading="lazy" data-zoom draggable="false">
+        <img src="./img/twombly-paper-sketch.jpg" alt="" loading="lazy" data-zoom draggable="false">
+        <img src="./img/twombly-lines.jpg" alt="" loading="lazy" data-zoom draggable="false" class="w2">
+        <img src="./img/twombly-gray-boxes.jpg" alt="" loading="lazy" data-zoom draggable="false">
+        <img src="./img/twombly-crayon.jpg" alt="" loading="lazy" data-zoom draggable="false">
+        <img src="./img/twombly-white-scribble.jpg" alt="" loading="lazy" data-zoom draggable="false">
+        <img src="./img/twombly-ochre.jpg" alt="" loading="lazy" data-zoom draggable="false">
+      </div>
     </section>
   </main>
 
@@ -254,6 +280,15 @@
       </a>
     </div>
   </footer>
+
+  <!-- Visor de imágenes -->
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Visor de imagen" hidden>
+    <button type="button" class="lb-btn lb-close mono" aria-label="Cerrar">Esc ✕</button>
+    <button type="button" class="lb-btn lb-prev" aria-label="Anterior">←</button>
+    <img class="lb-img" alt="">
+    <button type="button" class="lb-btn lb-next" aria-label="Siguiente">→</button>
+    <p class="lb-cap mono"><span>Cy Twombly</span><span class="lb-count"></span></p>
+  </div>
 
   <script src="./script.js"></script>
 </body>

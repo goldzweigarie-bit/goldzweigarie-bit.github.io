@@ -1,5 +1,12 @@
 const translations = {
   es: {
+    draw_hint: "Mueve el cursor: dibuja como Twombly",
+    alt_peonies: "Cy Twombly, peonías en amarillo y naranja con escurrimientos",
+    alt_gray: "Cy Twombly, pintura gris con trazos geométricos en blanco",
+    alt_mint: "Cy Twombly, fondo verde menta con flores blancas que escurren",
+    alt_lines: "Cy Twombly, líneas de grafito sobre papel gris",
+    stills_label: "Stills · Cy Twombly",
+    stills_hint: "Arrastra · clic para ampliar",
     page_title: "Arié Goldzweig Pérez — Ingeniero de Preventa · Científico de Datos",
     aria_nav: "Navegación principal",
     aria_lang: "Selector de idioma",
@@ -69,6 +76,13 @@ const translations = {
     sk5_v: "Demos, POCs y traducción de necesidades de negocio a arquitecturas."
   },
   en: {
+    draw_hint: "Move your cursor: draw like Twombly",
+    alt_peonies: "Cy Twombly, yellow and orange peonies with drips",
+    alt_gray: "Cy Twombly, gray painting with white geometric marks",
+    alt_mint: "Cy Twombly, mint ground with dripping white blossoms",
+    alt_lines: "Cy Twombly, graphite lines on gray paper",
+    stills_label: "Stills · Cy Twombly",
+    stills_hint: "Drag · click to enlarge",
     page_title: "Arié Goldzweig Pérez — Pre-Sales Engineer · Data Scientist",
     aria_nav: "Main navigation",
     aria_lang: "Language selector",
@@ -187,13 +201,14 @@ function setLanguage(lang) {
   renderTags();
 }
 
-/* ---------- Carrusel ---------- */
+/* ---------- Carrusel (botones, arrastre, teclado, autoplay) ---------- */
 const carousel = document.querySelector(".carousel");
 const track = carousel.querySelector(".track");
 const slides = [...track.children];
 const tagsBox = carousel.querySelector(".slide-tags");
 const bar = document.querySelector(".progress-bar");
 let index = 0;
+let baseX = 0;
 
 function renderTags() {
   const tags = slideTags[currentLang][index] || [];
@@ -207,9 +222,8 @@ function renderTags() {
 
 function update() {
   const slide = slides[index];
-  const center = carousel.clientWidth / 2;
-  const offset = slide.offsetLeft + slide.offsetWidth / 2;
-  track.style.transform = `translateX(${center - offset}px)`;
+  baseX = carousel.clientWidth / 2 - (slide.offsetLeft + slide.offsetWidth / 2);
+  track.style.transform = `translateX(${baseX}px)`;
   slides.forEach((s, i) => {
     s.classList.toggle("is-active", i === index);
     s.classList.toggle("is-near", Math.abs(i - index) === 1);
@@ -224,23 +238,250 @@ function go(i) {
 }
 
 document.querySelectorAll(".carousel-ctrl [data-dir]").forEach((btn) => {
-  btn.addEventListener("click", () => go(index + Number(btn.dataset.dir)));
+  btn.addEventListener("click", () => { go(index + Number(btn.dataset.dir)); restartAuto(); });
+});
+
+let dragStart = null;
+let dragged = false;
+carousel.addEventListener("pointerdown", (e) => {
+  dragStart = e.clientX; dragged = false;
+  carousel.classList.add("is-dragging");
+});
+window.addEventListener("pointermove", (e) => {
+  if (dragStart === null) return;
+  const dx = e.clientX - dragStart;
+  if (Math.abs(dx) > 6) dragged = true;
+  track.style.transform = `translateX(${baseX + dx}px)`;
+});
+window.addEventListener("pointerup", (e) => {
+  if (dragStart === null) return;
+  const dx = e.clientX - dragStart;
+  dragStart = null;
+  carousel.classList.remove("is-dragging");
+  const step = slides[0].offsetWidth + 35;
+  if (dragged) go(index - Math.round(dx / step)); else update();
+  restartAuto();
 });
 
 slides.forEach((s, i) => {
   s.querySelector(".slide-card").addEventListener("click", (e) => {
-    if (i !== index) {
+    if (dragged || i !== index) {
       e.preventDefault();
-      go(i);
+      if (!dragged) go(i);
     }
   });
 });
 
+carousel.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { go(index + 1); restartAuto(); }
+  if (e.key === "ArrowLeft") { go(index - 1); restartAuto(); }
+});
+
+let autoTimer = null;
+function restartAuto() {
+  clearInterval(autoTimer);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  autoTimer = setInterval(() => go(index + 1), 4500);
+}
+carousel.addEventListener("mouseenter", () => clearInterval(autoTimer));
+carousel.addEventListener("mouseleave", restartAuto);
+
 window.addEventListener("resize", update);
 
+/* ---------- Lienzo: trazos tipo crayón que siguen al cursor ---------- */
+(function scribble() {
+  const canvas = document.querySelector(".scribble");
+  if (!canvas || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const hero = canvas.parentElement;
+  const ctx = canvas.getContext("2d");
+  const palette = ["#e16657", "#dcaa61", "#f3d146", "#8a605d", "#9ca0af", "#e1a8a0", "#42383c"];
+  let strokes = [];
+  let current = null;
+  let last = null;
+  let dpr = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    canvas.width = r.width * dpr;
+    canvas.height = r.height * dpr;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function point(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
+  }
+
+  hero.addEventListener("pointermove", (e) => {
+    const p = point(e);
+    if (!current || (last && p.t - last.t > 400)) {
+      current = { color: palette[Math.floor(Math.random() * palette.length)], w: 1 + Math.random() * 2.2, pts: [] };
+      strokes.push(current);
+      if (strokes.length > 40) strokes.shift();
+    }
+    // pequeño temblor para imitar la mano
+    p.x += (Math.random() - 0.5) * 3;
+    p.y += (Math.random() - 0.5) * 3;
+    current.pts.push(p);
+    last = p;
+  });
+  hero.addEventListener("pointerleave", () => { current = null; });
+
+  function draw() {
+    const now = performance.now();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    strokes.forEach((s) => {
+      s.pts = s.pts.filter((p) => now - p.t < 3200);
+      for (let i = 1; i < s.pts.length; i++) {
+        const a = s.pts[i - 1], b = s.pts[i];
+        const life = 1 - (now - b.t) / 3200;
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = Math.max(0, life) * 0.75;
+        ctx.lineWidth = s.w;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        // segunda pasada desplazada: textura de crayón
+        ctx.globalAlpha = Math.max(0, life) * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(a.x + 1.5, a.y - 1);
+        ctx.lineTo(b.x + 1.5, b.y - 1);
+        ctx.stroke();
+      }
+    });
+    strokes = strokes.filter((s) => s.pts.length);
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ---------- Aparición al hacer scroll ---------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+/* ---------- Navegación: progreso y sección actual ---------- */
+const navProgress = document.querySelector(".nav-progress");
+const navLinks = [...document.querySelectorAll('.nav a[href^="#"]:not(.nav-home)')];
+const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const features = [...document.querySelectorAll(".feature-still img")];
+
+function onScroll() {
+  const h = document.documentElement;
+  const pct = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+  navProgress.style.width = `${pct * 100}%`;
+  let currentId = null;
+  sections.forEach((sec) => { if (sec.getBoundingClientRect().top < window.innerHeight * 0.4) currentId = sec.id; });
+  navLinks.forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === `#${currentId}`));
+  // parallax suave en los stills de las tarjetas
+  features.forEach((img) => {
+    const r = img.parentElement.getBoundingClientRect();
+    const off = Math.max(-1, Math.min(1, (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight));
+    img.style.transform = `scale(1.15) translateY(${off * -18}px)`;
+  });
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+
+/* ---------- Inclinación 3D de las tarjetas destacadas ---------- */
+if (window.matchMedia("(hover: hover)").matches) {
+  document.querySelectorAll(".feature").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(1400px) rotateY(${x * 3}deg) rotateX(${-y * 3}deg)`;
+    });
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  });
+}
+
+/* ---------- Galería arrastrable ---------- */
+const strip = document.querySelector(".stills-strip");
+let sx = null, sLeft = 0, sMoved = false;
+strip.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse") return;
+  sx = e.clientX; sLeft = strip.scrollLeft; sMoved = false;
+  strip.classList.add("is-dragging");
+});
+window.addEventListener("pointermove", (e) => {
+  if (sx === null) return;
+  const dx = e.clientX - sx;
+  if (Math.abs(dx) > 5) sMoved = true;
+  strip.scrollLeft = sLeft - dx;
+});
+window.addEventListener("pointerup", () => { sx = null; strip.classList.remove("is-dragging"); });
+strip.addEventListener("wheel", (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && strip.scrollWidth > strip.clientWidth) {
+    const atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+    const atStart = strip.scrollLeft <= 0;
+    if ((e.deltaY > 0 && !atEnd) || (e.deltaY < 0 && !atStart)) {
+      e.preventDefault();
+      strip.scrollLeft += e.deltaY;
+    }
+  }
+}, { passive: false });
+
+/* ---------- Visor de imágenes ---------- */
+const lb = document.querySelector(".lightbox");
+const lbImg = lb.querySelector(".lb-img");
+const lbCount = lb.querySelector(".lb-count");
+const zoomables = [...new Set([...document.querySelectorAll("[data-zoom]")].map((i) => i.getAttribute("src")))];
+let lbIndex = 0;
+let lastFocus = null;
+
+function showLb(i) {
+  lbIndex = (i + zoomables.length) % zoomables.length;
+  lbImg.src = zoomables[lbIndex];
+  lbCount.textContent = `${String(lbIndex + 1).padStart(2, "0")} / ${String(zoomables.length).padStart(2, "0")}`;
+}
+function openLb(src) {
+  lastFocus = document.activeElement;
+  showLb(zoomables.indexOf(src));
+  lb.hidden = false;
+  requestAnimationFrame(() => lb.classList.add("is-open"));
+  document.body.style.overflow = "hidden";
+  lb.querySelector(".lb-close").focus();
+}
+function closeLb() {
+  lb.classList.remove("is-open");
+  document.body.style.overflow = "";
+  setTimeout(() => { lb.hidden = true; }, 300);
+  if (lastFocus) lastFocus.focus();
+}
+document.querySelectorAll("[data-zoom]").forEach((img) => {
+  img.addEventListener("click", (e) => {
+    if (img.closest(".stills-strip") && sMoved) return;
+    e.preventDefault();
+    openLb(img.getAttribute("src"));
+  });
+});
+lb.querySelector(".lb-close").addEventListener("click", closeLb);
+lb.querySelector(".lb-prev").addEventListener("click", () => showLb(lbIndex - 1));
+lb.querySelector(".lb-next").addEventListener("click", () => showLb(lbIndex + 1));
+lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+document.addEventListener("keydown", (e) => {
+  if (lb.hidden) return;
+  if (e.key === "Escape") closeLb();
+  if (e.key === "ArrowRight") showLb(lbIndex + 1);
+  if (e.key === "ArrowLeft") showLb(lbIndex - 1);
+});
+
+/* ---------- Idioma ---------- */
 document.querySelectorAll(".lang-btn").forEach((btn) => {
   btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
 });
 
 go(2);
 setLanguage("es");
+restartAuto();
+onScroll();

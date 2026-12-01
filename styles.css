@@ -29,7 +29,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 90px; background: var(--bg-low); }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; background: var(--bg-low); overflow-x: clip; }
 
 body {
   margin: 0;
@@ -89,6 +89,7 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
 
 /* ---------- Hero ---------- */
 .hero {
+  position: relative;
   display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem;
   align-items: end;
   padding: 7rem 0 7rem 5rem;
@@ -248,6 +249,107 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
 .icon-btn:hover { background: #f6f5f0; }
 
 /* ---------- Responsivo ---------- */
+/* ==========================================================================
+   Interactividad
+   ========================================================================== */
+
+/* Lienzo para dibujar en el hero */
+.scribble {
+  position: absolute; top: -6rem; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 8rem);
+  pointer-events: none; z-index: 0;
+}
+.hero > *:not(.scribble) { position: relative; z-index: 1; }
+.draw-hint { display: flex; align-items: center; gap: .5rem; color: var(--ink-faint); margin: -0.4rem 0 1.4rem; font-size: .52rem; }
+.draw-hint .dot { width: 6px; height: 6px; border-radius: 50%; background: #e16657; animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
+@media (hover: none) { .draw-hint { display: none; } }
+
+/* Barra de progreso de lectura dentro de la píldora */
+.nav { position: relative; overflow: hidden; }
+.nav-progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--ink); opacity: .55; }
+.nav a.is-current { color: var(--ink); }
+.nav a.is-current::after { content: ""; display: block; height: 1px; background: currentColor; margin-top: 2px; }
+
+/* Aparición al hacer scroll */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+/* Inclinación 3D de las tarjetas */
+.feature { transform-style: preserve-3d; will-change: transform; transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
+.feature.reveal.is-in { transition: opacity .9s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+.feature-still { position: relative; cursor: zoom-in; }
+.feature-still img { will-change: transform; }
+.feature-still::after {
+  content: "+"; position: absolute; right: 14px; top: 14px; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 50%; background: rgba(236,235,228,.85); color: var(--card-b); font-family: var(--sans);
+  opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s;
+}
+.feature:hover .feature-still::after { opacity: 1; transform: none; }
+
+/* Carrusel arrastrable */
+.carousel { cursor: grab; touch-action: pan-y; outline: none; }
+.carousel.is-dragging { cursor: grabbing; }
+.carousel.is-dragging .track { transition: none; }
+.slide-card img { pointer-events: none; user-select: none; }
+
+/* Tarjetas de intereses con still al pasar el cursor */
+.interest-card { position: relative; cursor: default; outline: none; }
+.interest-thumb {
+  margin: 0 0 1rem; height: 0; overflow: hidden; border-radius: 10px; opacity: 0;
+  transition: height .6s cubic-bezier(.2,.7,.2,1), opacity .5s;
+}
+.interest-thumb img { width: 100%; height: 180px; object-fit: cover; cursor: zoom-in; transform: scale(1.08); transition: transform 1s cubic-bezier(.2,.7,.2,1); }
+.interest-card:hover .interest-thumb, .interest-card:focus-within .interest-thumb, .interest-card.is-open .interest-thumb { height: 180px; opacity: 1; }
+.interest-card:hover .interest-thumb img, .interest-card:focus-within .interest-thumb img { transform: scale(1); }
+.interest-card .post-title { transition: transform .4s; }
+.interest-card:hover .post-title { transform: translateX(4px); }
+.interest-still { cursor: zoom-in; }
+
+/* Galería de stills */
+.stills { margin-bottom: 6rem; }
+.stills-strip {
+  display: flex; gap: 1rem; overflow-x: auto; padding: .5rem 0 1.2rem;
+  cursor: grab; scrollbar-width: thin; scrollbar-color: var(--line) transparent; outline: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+.stills-strip.is-dragging { cursor: grabbing; }
+.stills-strip img {
+  flex: 0 0 auto; height: 300px; width: auto; border-radius: 12px; cursor: zoom-in; user-select: none;
+  box-shadow: 0 14px 30px -22px rgba(0,0,0,.6); transition: transform .4s, filter .4s; filter: saturate(.85);
+}
+.stills-strip img:hover { transform: translateY(-6px); filter: none; }
+
+/* Visor */
+.lightbox {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: rgba(20,23,19,.94); padding: 4rem 5rem;
+  opacity: 0; transition: opacity .35s;
+}
+.lightbox[hidden] { display: none; }
+.lightbox.is-open { opacity: 1; }
+.lb-img { max-width: 100%; max-height: calc(100vh - 9rem); object-fit: contain; border-radius: 6px; box-shadow: 0 30px 80px -30px #000; transform: scale(.97); transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.lightbox.is-open .lb-img { transform: none; }
+.lb-btn {
+  position: absolute; border: 1px solid rgba(236,235,228,.25); background: rgba(236,235,228,.08); color: var(--card-ink);
+  border-radius: 999px; cursor: pointer; font-family: var(--sans);
+}
+.lb-btn:hover { background: rgba(236,235,228,.2); }
+.lb-close { top: 1.4rem; right: 1.6rem; padding: .5rem .9rem; font-size: .6rem; letter-spacing: .12em; }
+.lb-prev, .lb-next { top: 50%; width: 44px; height: 44px; margin-top: -22px; }
+.lb-prev { left: 1.4rem; } .lb-next { right: 1.4rem; }
+.lb-cap { position: absolute; bottom: 1.4rem; left: 0; right: 0; display: flex; justify-content: center; gap: 1.5rem; color: var(--card-ink-soft); margin: 0; }
+
+@media (max-width: 900px) {
+  .stills-strip img { height: 200px; }
+  .lightbox { padding: 4rem 1rem; }
+  .lb-prev, .lb-next { top: auto; bottom: 1rem; margin: 0; }
+}
+@media (hover: none) {
+  .interest-thumb { height: 160px; opacity: 1; }
+  .interest-thumb img { height: 160px; transform: none; }
+}
+
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding: 4.5rem 0 5rem; gap: 3rem; }
   .feature, .feature-flip { grid-template-columns: 1fr; min-height: 0; }
