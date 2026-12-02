@@ -1,5 +1,10 @@
 const translations = {
   es: {
+    int_eyebrow: "Mis intereses",
+    reads: "Lecturas",
+    follows: "Proyectos que sigo",
+    role_more: "Ver mi rol",
+    role_more_itam: "Ver mis estudios",
     r1e: "Cómo la política nacional moldeó el crecimiento de la Ciudad de México.",
     r2e: "Ensayos sobre las reglas e instituciones que alimentan la desigualdad en México.",
     r2f: "Teleférico como transporte público en Iztapalapa y Gustavo A. Madero.",
@@ -19,7 +24,7 @@ const translations = {
     r3b: "Observación directa de cómo se usan plazas y espacios públicos.",
     r3c: "253 patrones de diseño, de la región a la habitación.",
     r3d: "Supermanzanas que devuelven la calle a peatones y al juego.",
-    draw_hint: "Mueve el cursor y rayonea como niño",
+    draw_hint: "Mueve el cursor para dibujar",
     alt_peonies: "Cy Twombly, peonías en amarillo y naranja con escurrimientos",
     alt_gray: "Cy Twombly, pintura gris con trazos geométricos en blanco",
     alt_mint: "Cy Twombly, fondo verde menta con flores blancas que escurren",
@@ -70,9 +75,9 @@ const translations = {
     itam_degree: "Licenciatura en Matemáticas Aplicadas y Ciencia de Datos — ITAM",
     itam_date: "En curso — egreso dic 2029",
     btn_cv: "Descargar CV",
-    int_label: "Intereses",
+    int_label: "Mis intereses",
     int_title: "La ciudad como sistema",
-    int_intro: "Me interesa cómo se planean, gestionan y diseñan las ciudades, y cómo los datos pueden informar esas decisiones.",
+    int_intro: "Además de los datos, mis intereses son la planeación, la gestión y el diseño urbano: cómo se organizan, se administran y se viven las ciudades, y cómo los datos pueden informar esas decisiones.",
     int1_t: "Planeación urbana",
     int1_d: "Uso de suelo, movilidad y crecimiento de la ciudad.",
     int2_t: "Gestión urbana",
@@ -95,6 +100,11 @@ const translations = {
     sk5_v: "Demos, POCs y traducción de necesidades de negocio a arquitecturas."
   },
   en: {
+    int_eyebrow: "My interests",
+    reads: "Reading",
+    follows: "Projects I follow",
+    role_more: "See my role",
+    role_more_itam: "See my studies",
     r1e: "How national politics shaped the growth of Mexico City.",
     r2e: "Essays on the rules and institutions that sustain inequality in Mexico.",
     r2f: "Cable cars as public transit in Iztapalapa and Gustavo A. Madero.",
@@ -114,7 +124,7 @@ const translations = {
     r3b: "Direct observation of how plazas and public spaces are used.",
     r3c: "253 design patterns, from the region down to the room.",
     r3d: "Superblocks that return the street to pedestrians and play.",
-    draw_hint: "Move your cursor and scribble like a kid",
+    draw_hint: "Move your cursor to draw",
     alt_peonies: "Cy Twombly, yellow and orange peonies with drips",
     alt_gray: "Cy Twombly, gray painting with white geometric marks",
     alt_mint: "Cy Twombly, mint ground with dripping white blossoms",
@@ -165,9 +175,9 @@ const translations = {
     itam_degree: "B.S. in Applied Mathematics and Data Science — ITAM",
     itam_date: "In progress — expected Dec 2029",
     btn_cv: "Download CV",
-    int_label: "Interests",
+    int_label: "My interests",
     int_title: "The city as a system",
-    int_intro: "I am interested in how cities are planned, managed and designed, and in how data can inform those decisions.",
+    int_intro: "Beyond data, my interests are urban planning, management and design: how cities are organized, run and lived in, and how data can inform those decisions.",
     int1_t: "Urban planning",
     int1_d: "Land use, mobility and urban growth.",
     int2_t: "Urban management",
@@ -305,6 +315,7 @@ slides.forEach((s, i) => {
   s.querySelector(".slide-card").addEventListener("click", (e) => {
     if (dragged || i !== index) {
       e.preventDefault();
+      e.carouselHandled = true; // este clic sólo mueve el carrusel
       if (!dragged) go(i);
     }
   });
@@ -326,19 +337,18 @@ carousel.addEventListener("mouseleave", restartAuto);
 
 window.addEventListener("resize", update);
 
-/* ---------- Lienzo: rayoneo de crayón tipo niño que sigue al cursor ---------- */
+/* ---------- Lienzo: trazo de crayón que sigue al cursor ---------- */
 (function scribble() {
   const canvas = document.querySelector(".scribble");
   if (!canvas || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const hero = canvas.parentElement;
   const ctx = canvas.getContext("2d");
-  // colores de crayón, como en el dibujo de Twombly
-  const palette = ["#e8442e", "#f47c20", "#f5b81c", "#7cb342", "#8e3fa0", "#d81b60", "#5b8bd0", "#8a5a3c"];
-  const LIFE = 7000;
+  // paleta de la página, en tonos algo más profundos
+  const palette = ["#e16657", "#dcaa61", "#f0c22e", "#8a605d", "#42383c", "#7d8194", "#d9877c"];
+  const LIFE = 4000;
   let strokes = [];
   let current = null;
   let last = null;
-  let phase = 0;
   let dpr = 1;
 
   function resize() {
@@ -350,59 +360,27 @@ window.addEventListener("resize", update);
   resize();
   window.addEventListener("resize", resize);
 
-  function newStroke() {
-    current = {
-      color: palette[Math.floor(Math.random() * palette.length)],
-      w: 7 + Math.random() * 7,
-      loop: 10 + Math.random() * 22,      // radio de los bucles
-      speed: 0.35 + Math.random() * 0.35, // qué tan rápido gira la mano
-      pts: []
-    };
-    strokes.push(current);
-    if (strokes.length > 60) strokes.shift();
-  }
-
   hero.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect();
     const t = performance.now();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    if (!current || (last && t - last.t > 350) || current.pts.length > 160) newStroke();
-    // la mano de un niño: bucles alrededor del cursor, temblor y cambios bruscos
-    phase += current.speed + Math.random() * 0.25;
-    const rad = current.loop * (0.6 + Math.random() * 0.6);
-    const p = {
-      x: x + Math.cos(phase) * rad + (Math.random() - 0.5) * 8,
-      y: y + Math.sin(phase * 1.3) * rad * 0.7 + (Math.random() - 0.5) * 8,
-      t
-    };
+    let x = e.clientX - r.left;
+    let y = e.clientY - r.top;
+    if (!current || (last && t - last.t > 400)) {
+      current = { color: palette[Math.floor(Math.random() * palette.length)], w: 2.6 + Math.random() * 2, pts: [] };
+      strokes.push(current);
+      if (strokes.length > 40) strokes.shift();
+      last = null;
+    }
+    // suavizado: cada punto se acerca al anterior para que el trazo no vibre
+    if (last) {
+      x = last.x + (x - last.x) * 0.55;
+      y = last.y + (y - last.y) * 0.55;
+    }
+    const p = { x, y, t };
     current.pts.push(p);
     last = p;
-    if (Math.random() < 0.035) newStroke(); // cambia de crayón seguido
   });
-  hero.addEventListener("pointerleave", () => { current = null; });
-  hero.addEventListener("pointerdown", () => newStroke());
-
-  // textura de crayón: varias pasadas finas desplazadas + grano
-  function crayon(a, b, s, alpha) {
-    const passes = 6;
-    for (let k = 0; k < passes; k++) {
-      const ox = (Math.random() - 0.5) * s.w * 0.7;
-      const oy = (Math.random() - 0.5) * s.w * 0.7;
-      ctx.globalAlpha = alpha * (0.55 + Math.random() * 0.4);
-      ctx.lineWidth = s.w * (0.3 + Math.random() * 0.45);
-      ctx.beginPath();
-      ctx.moveTo(a.x + ox, a.y + oy);
-      ctx.lineTo(b.x + ox, b.y + oy);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = alpha * 0.5;
-    for (let g = 0; g < 6; g++) {
-      const u = Math.random();
-      ctx.fillRect(a.x + (b.x - a.x) * u + (Math.random() - 0.5) * s.w * 1.4,
-                   a.y + (b.y - a.y) * u + (Math.random() - 0.5) * s.w * 1.4, 1.4, 1.4);
-    }
-  }
+  hero.addEventListener("pointerleave", () => { current = null; last = null; });
 
   function draw() {
     const now = performance.now();
@@ -412,14 +390,24 @@ window.addEventListener("resize", update);
     ctx.lineJoin = "round";
     strokes.forEach((s) => {
       s.pts = s.pts.filter((p) => now - p.t < LIFE);
+      if (s.pts.length < 2) return;
       ctx.strokeStyle = s.color;
-      ctx.fillStyle = s.color;
       for (let i = 1; i < s.pts.length; i++) {
         const a = s.pts[i - 1], b = s.pts[i];
-        const life = 1 - (now - b.t) / LIFE;
-        // se mantiene fuerte casi todo el tiempo y se desvanece al final
-        const alpha = Math.min(1, life * 2.5);
-        crayon(a, b, s, alpha);
+        const life = Math.max(0, 1 - (now - b.t) / LIFE);
+        ctx.globalAlpha = Math.min(1, life * 1.6) * 0.95;
+        ctx.lineWidth = s.w;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        // segunda pasada fina y desplazada: textura de crayón
+        ctx.globalAlpha = Math.min(1, life * 1.6) * 0.35;
+        ctx.lineWidth = s.w * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(a.x + 1.6, a.y - 1.2);
+        ctx.lineTo(b.x + 1.6, b.y - 1.2);
+        ctx.stroke();
       }
     });
     strokes = strokes.filter((s) => s.pts.length || s === current);
@@ -428,6 +416,35 @@ window.addEventListener("resize", update);
   }
   requestAnimationFrame(draw);
 })();
+
+/* ---------- Paneles de rol: SYCOD e ITAM ---------- */
+const drawer = document.querySelector(".drawer");
+let drawerFocus = null;
+function openRole(id) {
+  drawer.querySelectorAll(".role").forEach((r) => { r.hidden = r.dataset.role !== id; });
+  drawerFocus = document.activeElement;
+  drawer.hidden = false;
+  requestAnimationFrame(() => drawer.classList.add("is-open"));
+  document.body.style.overflow = "hidden";
+  drawer.querySelector(".drawer-close").focus();
+}
+function closeRole() {
+  drawer.classList.remove("is-open");
+  document.body.style.overflow = "";
+  setTimeout(() => { drawer.hidden = true; }, 400);
+  if (drawerFocus) drawerFocus.focus();
+}
+document.querySelectorAll("[data-open-role]").forEach((el) => {
+  el.addEventListener("click", (e) => {
+    const slide = el.closest(".slide");
+    if (slide && (dragged || e.carouselHandled)) return; // el carrusel decide
+    e.preventDefault();
+    openRole(el.dataset.openRole);
+  });
+});
+drawer.querySelector(".drawer-close").addEventListener("click", closeRole);
+drawer.querySelector(".drawer-scrim").addEventListener("click", closeRole);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) closeRole(); });
 
 /* ---------- Aparición al hacer scroll ---------- */
 const io = new IntersectionObserver((entries) => {

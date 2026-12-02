@@ -119,11 +119,11 @@
       <div class="carousel" aria-roledescription="carrusel" tabindex="0">
         <ul class="track">
           <li class="slide" data-tags="Preventa|GenAI|Redis · AWS · watsonx">
-            <a href="#experiencia" class="slide-card"><img src="./img/twombly-ochre.jpg" alt="" draggable="false"></a>
+            <a href="#experiencia" class="slide-card" data-open-role="sycod"><img src="./img/twombly-ochre.jpg" alt="" draggable="false"></a>
             <p class="slide-name">SYCOD</p>
           </li>
           <li class="slide" data-tags="Matemáticas aplicadas|Ciencia de datos|2029">
-            <a href="#experiencia" class="slide-card"><img src="./img/twombly-chalkboard.jpg" alt="" draggable="false"></a>
+            <a href="#experiencia" class="slide-card" data-open-role="itam"><img src="./img/twombly-chalkboard.jpg" alt="" draggable="false"></a>
             <p class="slide-name">ITAM</p>
           </li>
           <li class="slide" data-tags="XGBoost|FastAPI|Béisbol">
@@ -172,9 +172,11 @@
         <p class="mono meta" data-i18n="sycod_date">Ene 2025 — Presente</p>
         <p data-i18n="sycod_p1">Diseño y presento soluciones técnicas de preventa de IA generativa y plataformas de datos (IBM watsonx, AWS, Redis), traduciendo requisitos de negocio en arquitecturas viables.</p>
         <p data-i18n="sycod_p2">Desarrollo prototipos y demos funcionales (POCs) de casos de uso de GenAI y analítica, administro bases de datos SQL y NoSQL y despliego servicios con Docker y GitHub en entornos reproducibles.</p>
+        <button type="button" class="btn btn-ghost role-btn" data-open-role="sycod"><span data-i18n="role_more">Ver mi rol</span> →</button>
 
         <h3 class="post-title spaced" data-i18n="itam_degree">Licenciatura en Matemáticas Aplicadas y Ciencia de Datos — ITAM</h3>
         <p class="mono meta" data-i18n="itam_date">En curso — egreso dic 2029</p>
+        <button type="button" class="btn btn-ghost role-btn" data-open-role="itam"><span data-i18n="role_more_itam">Ver mis estudios</span> →</button>
 
         <a class="btn btn-ghost" href="./CV.pdf" target="_blank" rel="noopener noreferrer"><span data-i18n="btn_cv">Descargar CV</span> →</a>
       </div>
@@ -191,6 +193,7 @@
       <figure class="interest-still">
         <img src="./img/twombly-lines.jpg" alt="Cy Twombly, líneas de grafito sobre papel gris" data-i18n-alt="alt_lines" loading="lazy" data-zoom>
         <figcaption class="interest-overlay">
+          <p class="label label-light" data-i18n="int_eyebrow">Mis intereses</p>
           <h2 class="display light" data-i18n="int_title">La ciudad como sistema</h2>
           <p data-i18n="int_intro">Me interesa cómo se planean, gestionan y diseñan las ciudades, y cómo los datos pueden informar esas decisiones.</p>
         </figcaption>
@@ -201,41 +204,59 @@
           <p class="label">I.</p>
           <h3 class="post-title" data-i18n="int1_t">Planeación urbana</h3>
           <p data-i18n="int1_d">Uso de suelo, movilidad y crecimiento de la ciudad.</p>
-          <ul class="refs">
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>The Death and Life of Great American Cities</em><span class="ref-meta mono">Jane Jacobs · 1961</span><span class="ref-note" data-i18n="r1a"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>The Image of the City</em><span class="ref-meta mono">Kevin Lynch · 1960</span><span class="ref-note" data-i18n="r1b"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>Triumph of the City</em><span class="ref-meta mono">Edward Glaeser · 2011</span><span class="ref-note" data-i18n="r1c"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_proj">Proyecto</span><span class="ref-body"><em>Eixample de Barcelona</em><span class="ref-meta mono">Ildefons Cerdà · 1859</span><span class="ref-note" data-i18n="r1d"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>Urban Leviathan: Mexico City in the Twentieth Century</em><span class="ref-meta mono">Diane E. Davis · 1994</span><span class="ref-note" data-i18n="r1e"></span></span></li>
-          </ul>
+          <div class="refs">
+            <p class="label" data-i18n="reads">Lecturas</p>
+            <ul>
+              <li><em>The Death and Life of Great American Cities</em><span class="ref-meta">Jane Jacobs · 1961</span></li>
+              <li><em>The Image of the City</em><span class="ref-meta">Kevin Lynch · 1960</span></li>
+              <li><em>Triumph of the City</em><span class="ref-meta">Edward Glaeser · 2011</span></li>
+              <li><em>Urban Leviathan: Mexico City in the Twentieth Century</em><span class="ref-meta">Diane E. Davis · 1994</span></li>
+            </ul>
+            <p class="label" data-i18n="follows">Proyectos que sigo</p>
+            <ul>
+              <li><em>Eixample de Barcelona</em><span class="ref-meta">Ildefons Cerdà · 1859</span></li>
+            </ul>
+          </div>
         </article>
         <article class="interest-card" tabindex="0">
           <figure class="interest-thumb"><img src="./img/twombly-ochre.jpg" alt="" loading="lazy" data-zoom></figure>
           <p class="label">II.</p>
           <h3 class="post-title" data-i18n="int2_t">Gestión urbana</h3>
           <p data-i18n="int2_d">Administración de servicios, infraestructura y políticas públicas locales.</p>
-          <ul class="refs">
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>Governing the Commons</em><span class="ref-meta mono">Elinor Ostrom · 1990</span><span class="ref-note" data-i18n="r2a"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>Scale</em><span class="ref-meta mono">Geoffrey West · 2017</span><span class="ref-note" data-i18n="r2b"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>Streetfight</em><span class="ref-meta mono">Janette Sadik-Khan · 2016</span><span class="ref-note" data-i18n="r2c"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_proj">Proyecto</span><span class="ref-body"><em>Metrocable de Medellín</em><span class="ref-meta mono">Línea K · 2004</span><span class="ref-note" data-i18n="r2d"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>No es normal</em><span class="ref-meta mono">Viri Ríos · 2021</span><span class="ref-note" data-i18n="r2e"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_proj">Proyecto</span><span class="ref-body"><em>Cablebús CDMX</em><span class="ref-meta mono">Líneas 1 y 2 · 2021</span><span class="ref-note" data-i18n="r2f"></span></span></li>
-          </ul>
+          <div class="refs">
+            <p class="label" data-i18n="reads">Lecturas</p>
+            <ul>
+              <li><em>Governing the Commons</em><span class="ref-meta">Elinor Ostrom · 1990</span></li>
+              <li><em>Scale</em><span class="ref-meta">Geoffrey West · 2017</span></li>
+              <li><em>Streetfight</em><span class="ref-meta">Janette Sadik-Khan · 2016</span></li>
+              <li><em>No es normal</em><span class="ref-meta">Viri Ríos · 2021</span></li>
+            </ul>
+            <p class="label" data-i18n="follows">Proyectos que sigo</p>
+            <ul>
+              <li><em>Metrocable de Medellín</em><span class="ref-meta">Línea K · 2004</span></li>
+              <li><em>Cablebús CDMX</em><span class="ref-meta">Líneas 1 y 2 · 2021</span></li>
+            </ul>
+          </div>
         </article>
         <article class="interest-card" tabindex="0">
           <figure class="interest-thumb"><img src="./img/twombly-roses.jpg" alt="" loading="lazy" data-zoom></figure>
           <p class="label">III.</p>
           <h3 class="post-title" data-i18n="int3_t">Diseño urbano</h3>
           <p data-i18n="int3_d">Forma del espacio público, calles y vida de barrio.</p>
-          <ul class="refs">
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>Cities for People</em><span class="ref-meta mono">Jan Gehl · 2010</span><span class="ref-note" data-i18n="r3a"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>The Social Life of Small Urban Spaces</em><span class="ref-meta mono">William H. Whyte · 1980</span><span class="ref-note" data-i18n="r3b"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_book">Libro</span><span class="ref-body"><em>A Pattern Language</em><span class="ref-meta mono">Christopher Alexander et al. · 1977</span><span class="ref-note" data-i18n="r3c"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_proj">Proyecto</span><span class="ref-body"><em>Superilles de Barcelona</em><span class="ref-meta mono">Poblenou · 2016</span><span class="ref-note" data-i18n="r3d"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_proj">Proyecto</span><span class="ref-body"><em>Ciudad Universitaria, UNAM</em><span class="ref-meta mono">Mario Pani y Enrique del Moral · 1952</span><span class="ref-note" data-i18n="r3e"></span></span></li>
-            <li tabindex="0"><span class="ref-kind mono" data-i18n="kind_proj">Proyecto</span><span class="ref-body"><em>Ecobici CDMX</em><span class="ref-meta mono">2010</span><span class="ref-note" data-i18n="r3f"></span></span></li>
-          </ul>
+          <div class="refs">
+            <p class="label" data-i18n="reads">Lecturas</p>
+            <ul>
+              <li><em>Cities for People</em><span class="ref-meta">Jan Gehl · 2010</span></li>
+              <li><em>The Social Life of Small Urban Spaces</em><span class="ref-meta">William H. Whyte · 1980</span></li>
+              <li><em>A Pattern Language</em><span class="ref-meta">Christopher Alexander et al. · 1977</span></li>
+            </ul>
+            <p class="label" data-i18n="follows">Proyectos que sigo</p>
+            <ul>
+              <li><em>Superilles de Barcelona</em><span class="ref-meta">Poblenou · 2016</span></li>
+              <li><em>Ciudad Universitaria, UNAM</em><span class="ref-meta">Mario Pani y Enrique del Moral · 1952</span></li>
+              <li><em>Ecobici CDMX</em><span class="ref-meta">Ciudad de México · 2010</span></li>
+            </ul>
+          </div>
         </article>
       </div>
     </section>
@@ -303,6 +324,82 @@
       </a>
     </div>
   </footer>
+
+  <!-- Panel de rol: SYCOD / ITAM -->
+  <div class="drawer" hidden>
+    <div class="drawer-scrim"></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Detalle">
+      <button type="button" class="drawer-close btn btn-ghost" aria-label="Cerrar">Esc ✕</button>
+
+      <article class="role" data-role="sycod">
+        <figure class="role-still"><img src="./img/twombly-ochre.jpg" alt=""></figure>
+        <p class="label">SYCOD · <span lang="es">Ene 2025 — presente</span><span lang="en">Jan 2025 — present</span></p>
+        <h2 class="display">SYCOD</h2>
+        <div lang="es">
+          <p class="role-lead">Ingeniero Preventa &amp; Científico de Datos Junior en Sistemas y Computadores Digitales, integrador de soluciones de Redis, HP, Aruba, Fortinet y otras marcas para clientes en Latinoamérica.</p>
+          <p>Soy el área de ciencia de datos de la empresa: construyo los reportes y análisis que usan la dirección y el equipo de ventas para decidir a qué cuentas acercarse y qué ofrecerles.</p>
+          <p class="label">Qué hago</p>
+          <ol class="role-list">
+            <li><strong>Análisis de cartera.</strong> Construyo una base de datos de cuentas de clientes con información pública (empleados, ingresos, exportaciones, capital) para detectar oportunidades y qué soluciones encajan en cada cuenta.</li>
+            <li><strong>Preventa técnica.</strong> Diseño y presento arquitecturas de IA generativa y plataformas de datos (IBM watsonx, AWS, Redis) y desarrollo demos y pruebas de concepto.</li>
+            <li><strong>Datos e infraestructura.</strong> Administro bases de datos SQL y NoSQL y despliego servicios con Docker y GitHub en entornos reproducibles.</li>
+            <li><strong>Certificaciones de fabricante.</strong> Redis, Microsoft, IBM, AWS y Fortinet, para hablar con clientes con respaldo técnico.</li>
+          </ol>
+        </div>
+        <div lang="en">
+          <p class="role-lead">Junior Pre-Sales Engineer &amp; Data Scientist at Sistemas y Computadores Digitales, an integrator of Redis, HP, Aruba, Fortinet and other solutions for clients across Latin America.</p>
+          <p>I am the company's data science function: I build the reports and analyses that management and sales use to decide which accounts to approach and what to offer them.</p>
+          <p class="label">What I do</p>
+          <ol class="role-list">
+            <li><strong>Account analysis.</strong> I build a database of client accounts from public information (employees, revenue, exports, capital) to spot opportunities and which solutions fit each account.</li>
+            <li><strong>Technical pre-sales.</strong> I design and present generative AI and data platform architectures (IBM watsonx, AWS, Redis) and build demos and proofs of concept.</li>
+            <li><strong>Data and infrastructure.</strong> I administer SQL and NoSQL databases and deploy services with Docker and GitHub in reproducible environments.</li>
+            <li><strong>Vendor certifications.</strong> Redis, Microsoft, IBM, AWS and Fortinet, to back client conversations with technical credentials.</li>
+          </ol>
+        </div>
+        <p class="tags-row mono">SQL · Python · Redis · Docker · IBM watsonx · AWS</p>
+      </article>
+
+      <article class="role" data-role="itam">
+        <figure class="role-still"><img src="./img/twombly-chalkboard.jpg" alt=""></figure>
+        <p class="label">ITAM · <span lang="es">En curso — egreso dic 2029</span><span lang="en">In progress — expected Dec 2029</span></p>
+        <h2 class="display">ITAM</h2>
+        <div lang="es">
+          <p class="role-lead">Licenciatura en Matemáticas Aplicadas y Ciencia de Datos en el Instituto Tecnológico Autónomo de México.</p>
+          <p>Combino la base matemática (análisis, álgebra lineal, cálculo) con la práctica de datos: bases de datos, fuentes de datos y programación.</p>
+          <p class="label">Este semestre · otoño 2026</p>
+          <ol class="role-list">
+            <li>Principios de Análisis Real</li>
+            <li>Álgebra Lineal II</li>
+            <li>Cálculo Vectorial</li>
+            <li>Fuentes de Datos — esta página es mi Proyecto 1 del curso</li>
+          </ol>
+          <p class="label">Proyectos académicos</p>
+          <ol class="role-list">
+            <li><strong>NERV.</strong> Proyecto final: un harness de agentes de IA construido desde cero en Python.</li>
+            <li><strong>Bitcoin Whale Signal.</strong> Proyecto en equipo de cuatro: pipeline de datos con bases NoSQL.</li>
+          </ol>
+        </div>
+        <div lang="en">
+          <p class="role-lead">B.S. in Applied Mathematics and Data Science at Instituto Tecnológico Autónomo de México.</p>
+          <p>I combine the mathematical foundation (analysis, linear algebra, calculus) with data practice: databases, data sources and programming.</p>
+          <p class="label">This semester · fall 2026</p>
+          <ol class="role-list">
+            <li>Principles of Real Analysis</li>
+            <li>Linear Algebra II</li>
+            <li>Vector Calculus</li>
+            <li>Data Sources — this site is my Project 1 for the course</li>
+          </ol>
+          <p class="label">Academic projects</p>
+          <ol class="role-list">
+            <li><strong>NERV.</strong> Final project: an AI agent harness built from scratch in Python.</li>
+            <li><strong>Bitcoin Whale Signal.</strong> Team project of four: a data pipeline on NoSQL databases.</li>
+          </ol>
+        </div>
+        <p class="tags-row mono"><span lang="es">Matemáticas · Estadística</span><span lang="en">Math · Statistics</span> · Python · SQL · NoSQL</p>
+      </article>
+    </aside>
+  </div>
 
   <!-- Visor de imágenes -->
   <div class="lightbox" role="dialog" aria-modal="true" aria-label="Visor de imagen" hidden>
