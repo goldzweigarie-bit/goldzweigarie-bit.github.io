@@ -1,6 +1,25 @@
 const translations = {
   es: {
-    draw_hint: "Mueve el cursor: dibuja como Twombly",
+    r1e: "Cómo la política nacional moldeó el crecimiento de la Ciudad de México.",
+    r2e: "Ensayos sobre las reglas e instituciones que alimentan la desigualdad en México.",
+    r2f: "Teleférico como transporte público en Iztapalapa y Gustavo A. Madero.",
+    r3e: "Campus moderno integrado con arte y paisaje; Patrimonio Mundial de la UNESCO.",
+    r3f: "Sistema público de bicicletas compartidas de la Ciudad de México.",
+    kind_book: "Libro",
+    kind_proj: "Proyecto",
+    r1a: "Crítica a la planeación moderna; defensa de los usos mixtos y la vida en la calle.",
+    r1b: "Cómo la gente lee la ciudad: sendas, bordes, barrios, nodos e hitos.",
+    r1c: "La densidad urbana como motor de productividad e innovación.",
+    r1d: "Retícula de manzanas achaflanadas para el ensanche de Barcelona.",
+    r2a: "Cómo las comunidades gestionan recursos comunes más allá del Estado y el mercado.",
+    r2b: "Leyes de escala: cómo crecen la infraestructura y la economía con el tamaño de la ciudad.",
+    r2c: "Cómo Nueva York reasignó sus calles a peatones, ciclistas y transporte público.",
+    r2d: "Teleférico integrado al metro para conectar barrios en ladera.",
+    r3a: "Diseñar a escala humana: la ciudad vista a 5 km/h.",
+    r3b: "Observación directa de cómo se usan plazas y espacios públicos.",
+    r3c: "253 patrones de diseño, de la región a la habitación.",
+    r3d: "Supermanzanas que devuelven la calle a peatones y al juego.",
+    draw_hint: "Mueve el cursor y rayonea como niño",
     alt_peonies: "Cy Twombly, peonías en amarillo y naranja con escurrimientos",
     alt_gray: "Cy Twombly, pintura gris con trazos geométricos en blanco",
     alt_mint: "Cy Twombly, fondo verde menta con flores blancas que escurren",
@@ -76,7 +95,26 @@ const translations = {
     sk5_v: "Demos, POCs y traducción de necesidades de negocio a arquitecturas."
   },
   en: {
-    draw_hint: "Move your cursor: draw like Twombly",
+    r1e: "How national politics shaped the growth of Mexico City.",
+    r2e: "Essays on the rules and institutions that sustain inequality in Mexico.",
+    r2f: "Cable cars as public transit in Iztapalapa and Gustavo A. Madero.",
+    r3e: "A modernist campus integrating art and landscape; a UNESCO World Heritage Site.",
+    r3f: "Mexico City's public bike-sharing system.",
+    kind_book: "Book",
+    kind_proj: "Project",
+    r1a: "A critique of modernist planning; a case for mixed uses and street life.",
+    r1b: "How people read the city: paths, edges, districts, nodes and landmarks.",
+    r1c: "Urban density as an engine of productivity and innovation.",
+    r1d: "A grid of chamfered blocks for Barcelona's expansion.",
+    r2a: "How communities govern shared resources beyond state and market.",
+    r2b: "Scaling laws: how infrastructure and economies grow with city size.",
+    r2c: "How New York reallocated its streets to pedestrians, cyclists and transit.",
+    r2d: "A cable car integrated with the metro to connect hillside neighborhoods.",
+    r3a: "Designing at human scale: the city seen at 5 km/h.",
+    r3b: "Direct observation of how plazas and public spaces are used.",
+    r3c: "253 design patterns, from the region down to the room.",
+    r3d: "Superblocks that return the street to pedestrians and play.",
+    draw_hint: "Move your cursor and scribble like a kid",
     alt_peonies: "Cy Twombly, yellow and orange peonies with drips",
     alt_gray: "Cy Twombly, gray painting with white geometric marks",
     alt_mint: "Cy Twombly, mint ground with dripping white blossoms",
@@ -288,16 +326,19 @@ carousel.addEventListener("mouseleave", restartAuto);
 
 window.addEventListener("resize", update);
 
-/* ---------- Lienzo: trazos tipo crayón que siguen al cursor ---------- */
+/* ---------- Lienzo: rayoneo de crayón tipo niño que sigue al cursor ---------- */
 (function scribble() {
   const canvas = document.querySelector(".scribble");
   if (!canvas || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const hero = canvas.parentElement;
   const ctx = canvas.getContext("2d");
-  const palette = ["#e16657", "#dcaa61", "#f3d146", "#8a605d", "#9ca0af", "#e1a8a0", "#42383c"];
+  // colores de crayón, como en el dibujo de Twombly
+  const palette = ["#e8442e", "#f47c20", "#f5b81c", "#7cb342", "#8e3fa0", "#d81b60", "#5b8bd0", "#8a5a3c"];
+  const LIFE = 7000;
   let strokes = [];
   let current = null;
   let last = null;
+  let phase = 0;
   let dpr = 1;
 
   function resize() {
@@ -309,25 +350,59 @@ window.addEventListener("resize", update);
   resize();
   window.addEventListener("resize", resize);
 
-  function point(e) {
-    const r = canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
+  function newStroke() {
+    current = {
+      color: palette[Math.floor(Math.random() * palette.length)],
+      w: 7 + Math.random() * 7,
+      loop: 10 + Math.random() * 22,      // radio de los bucles
+      speed: 0.35 + Math.random() * 0.35, // qué tan rápido gira la mano
+      pts: []
+    };
+    strokes.push(current);
+    if (strokes.length > 60) strokes.shift();
   }
 
   hero.addEventListener("pointermove", (e) => {
-    const p = point(e);
-    if (!current || (last && p.t - last.t > 400)) {
-      current = { color: palette[Math.floor(Math.random() * palette.length)], w: 1 + Math.random() * 2.2, pts: [] };
-      strokes.push(current);
-      if (strokes.length > 40) strokes.shift();
-    }
-    // pequeño temblor para imitar la mano
-    p.x += (Math.random() - 0.5) * 3;
-    p.y += (Math.random() - 0.5) * 3;
+    const r = canvas.getBoundingClientRect();
+    const t = performance.now();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    if (!current || (last && t - last.t > 350) || current.pts.length > 160) newStroke();
+    // la mano de un niño: bucles alrededor del cursor, temblor y cambios bruscos
+    phase += current.speed + Math.random() * 0.25;
+    const rad = current.loop * (0.6 + Math.random() * 0.6);
+    const p = {
+      x: x + Math.cos(phase) * rad + (Math.random() - 0.5) * 8,
+      y: y + Math.sin(phase * 1.3) * rad * 0.7 + (Math.random() - 0.5) * 8,
+      t
+    };
     current.pts.push(p);
     last = p;
+    if (Math.random() < 0.035) newStroke(); // cambia de crayón seguido
   });
   hero.addEventListener("pointerleave", () => { current = null; });
+  hero.addEventListener("pointerdown", () => newStroke());
+
+  // textura de crayón: varias pasadas finas desplazadas + grano
+  function crayon(a, b, s, alpha) {
+    const passes = 6;
+    for (let k = 0; k < passes; k++) {
+      const ox = (Math.random() - 0.5) * s.w * 0.7;
+      const oy = (Math.random() - 0.5) * s.w * 0.7;
+      ctx.globalAlpha = alpha * (0.55 + Math.random() * 0.4);
+      ctx.lineWidth = s.w * (0.3 + Math.random() * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(a.x + ox, a.y + oy);
+      ctx.lineTo(b.x + ox, b.y + oy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = alpha * 0.5;
+    for (let g = 0; g < 6; g++) {
+      const u = Math.random();
+      ctx.fillRect(a.x + (b.x - a.x) * u + (Math.random() - 0.5) * s.w * 1.4,
+                   a.y + (b.y - a.y) * u + (Math.random() - 0.5) * s.w * 1.4, 1.4, 1.4);
+    }
+  }
 
   function draw() {
     const now = performance.now();
@@ -336,26 +411,18 @@ window.addEventListener("resize", update);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     strokes.forEach((s) => {
-      s.pts = s.pts.filter((p) => now - p.t < 3200);
+      s.pts = s.pts.filter((p) => now - p.t < LIFE);
+      ctx.strokeStyle = s.color;
+      ctx.fillStyle = s.color;
       for (let i = 1; i < s.pts.length; i++) {
         const a = s.pts[i - 1], b = s.pts[i];
-        const life = 1 - (now - b.t) / 3200;
-        ctx.strokeStyle = s.color;
-        ctx.globalAlpha = Math.max(0, life) * 0.75;
-        ctx.lineWidth = s.w;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-        // segunda pasada desplazada: textura de crayón
-        ctx.globalAlpha = Math.max(0, life) * 0.25;
-        ctx.beginPath();
-        ctx.moveTo(a.x + 1.5, a.y - 1);
-        ctx.lineTo(b.x + 1.5, b.y - 1);
-        ctx.stroke();
+        const life = 1 - (now - b.t) / LIFE;
+        // se mantiene fuerte casi todo el tiempo y se desvanece al final
+        const alpha = Math.min(1, life * 2.5);
+        crayon(a, b, s, alpha);
       }
     });
-    strokes = strokes.filter((s) => s.pts.length);
+    strokes = strokes.filter((s) => s.pts.length || s === current);
     ctx.globalAlpha = 1;
     requestAnimationFrame(draw);
   }

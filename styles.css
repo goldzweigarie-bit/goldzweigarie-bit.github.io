@@ -231,7 +231,7 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
 .interest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; padding-left: 5rem; }
 .interest-grid article { border-top: 1px solid var(--line); padding-top: 1.1rem; }
 .interest-grid .label { margin-bottom: 1.4rem; }
-.interest-grid p:last-child { font-size: 0.9rem; color: var(--ink-soft); }
+.interest-grid .post-title + p { font-size: 0.9rem; color: var(--ink-soft); }
 
 /* ---------- Pie ---------- */
 .foot {
@@ -260,7 +260,7 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
 }
 .hero > *:not(.scribble) { position: relative; z-index: 1; }
 .draw-hint { display: flex; align-items: center; gap: .5rem; color: var(--ink-faint); margin: -0.4rem 0 1.4rem; font-size: .52rem; }
-.draw-hint .dot { width: 6px; height: 6px; border-radius: 50%; background: #e16657; animation: pulse 1.8s ease-in-out infinite; }
+.draw-hint .dot { width: 7px; height: 7px; border-radius: 50%; background: #e8442e; animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
 @media (hover: none) { .draw-hint { display: none; } }
 
@@ -294,16 +294,31 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
 
 /* Tarjetas de intereses con still al pasar el cursor */
 .interest-card { position: relative; cursor: default; outline: none; }
-.interest-thumb {
-  margin: 0 0 1rem; height: 0; overflow: hidden; border-radius: 10px; opacity: 0;
-  transition: height .6s cubic-bezier(.2,.7,.2,1), opacity .5s;
-}
-.interest-thumb img { width: 100%; height: 180px; object-fit: cover; cursor: zoom-in; transform: scale(1.08); transition: transform 1s cubic-bezier(.2,.7,.2,1); }
-.interest-card:hover .interest-thumb, .interest-card:focus-within .interest-thumb, .interest-card.is-open .interest-thumb { height: 180px; opacity: 1; }
-.interest-card:hover .interest-thumb img, .interest-card:focus-within .interest-thumb img { transform: scale(1); }
+.interest-thumb { margin: 0 0 1rem; height: 150px; overflow: hidden; border-radius: 10px; }
+.interest-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; filter: grayscale(.5) saturate(.8); transition: transform 1s cubic-bezier(.2,.7,.2,1), filter .6s; }
+.interest-card:hover .interest-thumb img, .interest-card:focus-within .interest-thumb img { transform: scale(1.06); filter: none; }
 .interest-card .post-title { transition: transform .4s; }
 .interest-card:hover .post-title { transform: translateX(4px); }
 .interest-still { cursor: zoom-in; }
+
+/* Referencias de cada interés */
+.refs { list-style: none; margin: 1.4rem 0 0; padding: 0; }
+.refs li {
+  display: grid; grid-template-columns: 4.6rem 1fr; gap: .6rem;
+  padding: .75rem 0; border-top: 1px dashed var(--line);
+  transition: background .3s, padding .3s;
+}
+.refs li:hover { background: rgba(244,243,238,.7); padding-left: .4rem; }
+.ref-kind { color: var(--ink-faint); font-size: .5rem; padding-top: .25rem; }
+.ref-body { display: flex; flex-direction: column; gap: .15rem; }
+.ref-body em { font-style: italic; font-size: .92rem; line-height: 1.35; color: var(--ink); }
+.ref-meta { font-size: .5rem; color: var(--ink-soft); }
+.ref-note {
+  font-size: .82rem; line-height: 1.5; color: var(--ink-soft);
+  max-height: 0; opacity: 0; overflow: hidden; transition: max-height .5s ease, opacity .4s, margin .4s;
+}
+.refs li:hover .ref-note, .refs li:focus-within .ref-note, .interest-card.is-open .ref-note { max-height: 6em; opacity: 1; margin-top: .3rem; }
+@media (hover: none) { .ref-note { max-height: none; opacity: 1; margin-top: .3rem; } }
 
 /* Galería de stills */
 .stills { margin-bottom: 6rem; }
@@ -345,10 +360,7 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
   .lightbox { padding: 4rem 1rem; }
   .lb-prev, .lb-next { top: auto; bottom: 1rem; margin: 0; }
 }
-@media (hover: none) {
-  .interest-thumb { height: 160px; opacity: 1; }
-  .interest-thumb img { height: 160px; transform: none; }
-}
+
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding: 4.5rem 0 5rem; gap: 3rem; }
